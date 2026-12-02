@@ -96,7 +96,7 @@ def post_stamp(company_id: str, token: str, stamp_type: int, when: dt.datetime) 
     body = json.dumps({
         "token": token,
         "type": stamp_type,
-        "stamped_at": when.strftime("%Y/%m/%d %H:%M:%S"),
+        "stampedAt": when.strftime("%Y/%m/%d %H:%M:%S"),
         "timezone": "+09:00",
     }).encode("utf-8")
     req = urllib.request.Request(
@@ -158,6 +158,11 @@ def main() -> int:
                   f"出勤 {args.start:%H:%M} / 退勤 {args.end:%H:%M}")
         print("\nドライランです。登録するには --execute を付けて再実行してください。")
         return 0
+
+    # 公開API仕様 6.6: stampedAt は「クライアントでの打刻日時」であり、
+    # 実際の打刻は打刻サーバ側の時刻になる。過去/未来日の一括登録はできないため送信を禁止する。
+    p.error("打刻APIはサーバ時刻で打刻されるため、指定日時での一括登録はできません。"
+            "（全件が実行時刻で打刻されてしまうため送信を中止しました）")
 
     if not token:
         p.error("APIトークンが未指定です (AKASHI_API_TOKEN / --env-file / --token-file)")
